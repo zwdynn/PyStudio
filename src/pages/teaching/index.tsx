@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { View, Text, Image } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useGameStore } from '@/stores/gameStore';
@@ -698,6 +698,11 @@ export default function TeachingPage() {
     Taro.navigateBack();
   }
 
+  // 通关后进入食品学院实地探索（分包）
+  function onGoVisit() {
+    Taro.navigateTo({ url: '/pkg-visit/pages/visit/index' });
+  }
+
   return (
     <View className={styles.page}>
       {/* 开幕：浅色背景 + 中央打字机文字 */}
@@ -775,6 +780,7 @@ export default function TeachingPage() {
           </View>
           {endingDone && (
             <View className={styles.endingActions}>
+              <View className={styles.endingVisit} onClick={onGoVisit}>去实地了解</View>
               <View className={styles.endingExit} onClick={onExitToMap}>返回地图</View>
             </View>
           )}

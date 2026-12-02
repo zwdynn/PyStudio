@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useGameStore } from '@/stores/gameStore';
@@ -684,8 +684,7 @@ export default function LibraryPage() {
   const [showGame, setShowGame] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [sceneTransition, setSceneTransition] = useState(false);
-  const [actVisible, setActVisible] = useState(true);
-  const [playerSays, setPlayerSays] = useState('');
+  const [, setActVisible] = useState(true);
   const [showActTitle, setShowActTitle] = useState(false);
 
   const level = levels.find(l => l.id === 'library');
@@ -736,15 +735,6 @@ export default function LibraryPage() {
         completeLevel('library');
         setTimeout(() => setShowCelebration(true), 1000);
       }
-    }
-  };
-
-  // 下一幕
-  const handleNextAct = () => {
-    if (currentAct < ACTS.length) {
-      setCurrentAct(currentAct + 1);
-    } else {
-      Taro.navigateBack();
     }
   };
 

@@ -1,0 +1,308 @@
+.page {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.mapWrap {
+  position: relative;
+  width: 100%;
+  height: 50vh;
+  flex: none;
+  background: #e5e7eb;
+}
+
+.map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// ========== 顶部状态卡片 ==========
+.statusCard {
+  flex: none;
+  margin: 20rpx 24rpx 0;
+  padding: 22rpx 26rpx;
+  border-radius: 26rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 28rpx rgba(17, 24, 39, 0.14);
+}
+
+.statusHead {
+  display: flex;
+  align-items: center;
+}
+
+.statusDot {
+  width: 14rpx;
+  height: 14rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.statusDotActive {
+  background: #10b981;
+  box-shadow: 0 0 0 6rpx rgba(16, 185, 129, 0.18);
+}
+
+.statusTitle {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.statusMode {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 20rpx;
+  background: rgba(99, 102, 241, 0.12);
+  font-size: 20rpx;
+  color: #6366f1;
+}
+
+.coordRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12rpx;
+}
+
+.coordText {
+  font-size: 24rpx;
+  color: #374151;
+  font-family: Menlo, Consolas, monospace;
+}
+
+.accuracyText {
+  font-size: 22rpx;
+  color: #6b7280;
+}
+
+.metricsRow {
+  display: flex;
+  align-items: center;
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #f3f4f6;
+}
+
+.metric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.metricValue {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #6366f1;
+}
+
+.metricLabel {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #9ca3af;
+}
+
+.metricDivider {
+  width: 1rpx;
+  height: 40rpx;
+  background: #f3f4f6;
+}
+
+.tipBar {
+  margin-top: 16rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 14rpx;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.tipText {
+  font-size: 22rpx;
+  color: #b45309;
+  line-height: 1.5;
+}
+
+// ========== 底部面板 ==========
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 20rpx;
+  padding: 24rpx 28rpx calc(env(safe-area-inset-bottom) + 20rpx);
+  border-radius: 28rpx 28rpx 0 0;
+  background: #ffffff;
+  box-shadow: 0 -8rpx 28rpx rgba(17, 24, 39, 0.12);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panelTitle {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.panelActions {
+  display: flex;
+  gap: 14rpx;
+}
+
+.actionBtn {
+  padding: 10rpx 18rpx;
+  border-radius: 24rpx;
+}
+
+.actionBtnPrimary {
+  background: #6366f1;
+}
+
+.actionBtnGhost {
+  background: #f3f4f6;
+}
+
+.actionBtnText {
+  font-size: 22rpx;
+  color: #374151;
+}
+
+.actionBtnPrimary .actionBtnText {
+  color: #ffffff;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+  margin-top: 10rpx;
+}
+
+.routeBar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 18rpx;
+  background: #eef2ff;
+}
+
+.routeInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.routeTitle {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #4338ca;
+}
+
+.routeMeta {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #6366f1;
+}
+
+.routeError {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #dc2626;
+}
+
+.routeClear {
+  padding: 8rpx 18rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+
+.routeClearText {
+  font-size: 22rpx;
+  color: #6b7280;
+}
+
+.pointRow {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+
+  &:active {
+    background: #f9fafb;
+  }
+}
+
+.pointRowActive {
+  background: #eef2ff;
+
+  &:active {
+    background: #e0e7ff;
+  }
+}
+
+.pointRow:last-child {
+  border-bottom: none;
+}
+
+.pointBadge {
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.badge_default {
+  background: rgba(99, 102, 241, 0.14);
+}
+
+.badge_food {
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.badge_dorm {
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.pointBadgeText {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.pointName {
+  flex: 1;
+  font-size: 26rpx;
+  color: #1f2937;
+}
+
+.pointDistance {
+  font-size: 24rpx;
+  color: #6366f1;
+  font-weight: 600;
+}
+
+.pointChevron {
+  margin-left: 10rpx;
+  font-size: 30rpx;
+  color: #c4c9d4;
+  line-height: 1;
+}

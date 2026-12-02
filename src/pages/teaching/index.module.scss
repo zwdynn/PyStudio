@@ -101,6 +101,18 @@
   align-items: center;
 }
 
+.endingVisit {
+  padding: 20rpx 60rpx;
+  border-radius: 999rpx;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  background: linear-gradient(135deg, #5ab0ff 0%, #3b8ee8 100%);
+  box-shadow: 0 10rpx 24rpx rgba(59, 142, 232, 0.4);
+  animation: chapterFade 0.5s ease-out both;
+}
+
 .endingExit {
   padding: 20rpx 60rpx;
   border-radius: 999rpx;

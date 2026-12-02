@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PyStudio · 运营后台</title>
+<style>
+  :root {
+    --bg: #f2f6fd;
+    --panel: #ffffff;
+    --panel-2: #fbfdff;
+    --panel-3: #eef4fe;
+    --line: #d7e3f4;
+    --line-soft: #e7eef9;
+    --text: #14233c;
+    --text-2: #44566f;
+    --muted: #7b8ba5;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --ok: #0f9d76;
+    --ok-soft: rgba(15, 157, 118, 0.10);
+    --warn: #b45309;
+    --warn-soft: rgba(217, 145, 20, 0.12);
+    --danger: #e5484d;
+    --danger-soft: rgba(229, 72, 77, 0.09);
+    --radius: 14px;
+    --shadow: 0 14px 34px rgba(23, 58, 116, 0.10);
+    --shadow-sm: 0 1px 2px rgba(23, 58, 116, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background:
+      radial-gradient(900px 520px at 10% -12%, rgba(37, 99, 235, 0.10), transparent 60%),
+      radial-gradient(760px 440px at 102% -6%, rgba(56, 189, 248, 0.12), transparent 58%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button { cursor: pointer; }
+
+  .hidden { display: none !important; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #cfdcee; border-radius: 8px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: #b9cbe4; background-clip: content-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ================= 登录 ================= */
+  .login {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 392px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 30px 28px 24px;
+    box-shadow: 0 24px 60px rgba(23, 58, 116, 0.12);
+    animation: rise 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.5px;
+    color: #fff;
+    background: linear-gradient(140deg, #60a5fa, #2563eb 55%, #1d4ed8);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+  }
+
+  .login-card h1 {
+    margin: 18px 0 4px;
+    font-size: 21px;
+    letter-spacing: 0.2px;
+    color: #0f1e36;
+  }
+
+  .login-card .sub {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .field { margin-bottom: 14px; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-2);
+    margin-bottom: 7px;
+    letter-spacing: 0.3px;
+  }
+
+  .input-wrap { position: relative; }
+
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 13px;
+    outline: none;
+    color: var(--text);
+    transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+  }
+
+  input::placeholder, textarea::placeholder { color: #9aa8bd; }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(37, 99, 235, 0.55);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    background: #ffffff;
+  }
+
+  .eye {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: 0;
+    color: var(--muted);
+    padding: 5px 7px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+
+  .eye:hover { color: var(--accent); background: var(--panel-3); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--text-2);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: 500;
+    transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.06s;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn:hover { background: #f6faff; border-color: #c3d5ec; color: var(--text); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #3b82f6, #2563eb);
+    border-color: #2563eb;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.26);
+  }
+
+  .btn-primary:hover { background: linear-gradient(180deg, #4f8dfa, #1d5be0); border-color: #1d5be0; color: #fff; }
+
+  .btn-danger {
+    background: rgba(229, 72, 77, 0.07);
+    border-color: rgba(229, 72, 77, 0.32);
+    color: #cc3439;
+  }
+
+  .btn-danger:hover { background: rgba(229, 72, 77, 0.13); border-color: rgba(229, 72, 77, 0.45); color: #b52a2f; }
+
+  .btn-ok {
+    background: rgba(15, 157, 118, 0.07);
+    border-color: rgba(15, 157, 118, 0.30);
+    color: #0b8a68;
+  }
+
+  .btn-ok:hover { background: rgba(15, 157, 118, 0.13); border-color: rgba(15, 157, 118, 0.45); color: #087356; }
+
+  .btn-block { width: 100%; padding: 12px; font-size: 15px; font-weight: 600; }
+
+  .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+
+  .login-hint {
+    margin: 18px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .login-hint code {
+    background: #f1f6fd;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 6px;
+    color: #3a5070;
+    font-size: 11.5px;
+  }
+
+  .err {
+    margin: 12px 0 0;
+    background: rgba(229, 72, 77, 0.07);
+    border: 1px solid rgba(229, 72, 77, 0.24);
+    color: #c0282d;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+  }
+
+  details.adv { margin-top: 4px; }
+  details.adv summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--muted);
+    list-style: none;
+    user-select: none;
+  }
+  details.adv summary::-webkit-details-marker { display: none; }
+  details.adv summary:hover { color: var(--accent); }
+  details.adv .field { margin-top: 10px; }
+
+  /* ================= 主体 ================= */
+  .app { min-height: 100%; display: flex; flex-direction: column; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 24px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .topbar .brand { display: flex; align-items: center; gap: 11px; }
+  .topbar .brand-mark { width: 34px; height: 34px; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22); }
+  .topbar .brand-name { font-weight: 700; font-size: 15.5px; letter-spacing: 0.2px; color: #101f38; }
+  .topbar .brand-name span { color: var(--muted); font-weight: 500; font-size: 12.5px; margin-left: 6px; }
+
+  .topbar .spacer { flex: 1; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    background: #f8fbff;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(15, 157, 118, 0.14); }
+  .dot.off { background: var(--danger); box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.14); }
+
+  main { padding: 22px 24px 40px; max-width: 1420px; width: 100%; margin: 0 auto; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .stat {
+    background: linear-gradient(180deg, #ffffff, #f8fbff);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stat::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.45), transparent);
+    opacity: 0.8;
+  }
+
+  .stat .k { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .stat .v { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; margin-top: 6px; font-variant-numeric: tabular-nums; color: #10203a; }
+  .stat .v small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .stat.danger .v { color: #cc3439; }
+  .stat.ok .v { color: #0b8a68; }
+  .stat.warn .v { color: #b45309; }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--line-soft);
+    margin-bottom: 0;
+  }
+
+  .tab {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 10px 14px;
+    font-weight: 500;
+    transition: color 0.16s, border-color 0.16s;
+  }
+
+  .tab:hover { color: var(--text-2); }
+  .tab.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  .panel {
+    background: #ffffff;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    flex-wrap: wrap;
+  }
+
+  .search { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+  .search input { padding-left: 34px; }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); opacity: 0.65; }
+
+  select.compact { width: auto; padding: 8px 30px 8px 11px; appearance: none; background-color: #ffffff;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 4.5 6 8l3-3.5' fill='none' stroke='%237b8ba5' stroke-width='1.5' stroke-linecap='round'/></svg>");
+    background-repeat: no-repeat; background-position: right 10px center; }
+
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 980px; }
+
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    background: #f7faff;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+  }
+
+  tbody tr { transition: background 0.13s; cursor: pointer; }
+  tbody tr:hover { background: #f5f9ff; }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  .user-cell { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+    display: grid; place-items: center; font-weight: 600; font-size: 14px;
+    background: linear-gradient(140deg, #eaf2ff, #d8e7ff);
+    color: #2a4d8a; border: 1px solid #cfe0f7;
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-name { font-weight: 600; display: flex; align-items: center; gap: 6px; color: #14233c; }
+  .user-oid { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  .pips { display: flex; gap: 5px; flex-wrap: nowrap; }
+  .pip {
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: #9aa8bd;
+    background: #f8fbff;
+    white-space: nowrap;
+    font-style: normal;
+  }
+  .pip.done {
+    color: #0b8a68;
+    border-color: rgba(15, 157, 118, 0.32);
+    background: var(--ok-soft);
+  }
+  .pip.doing {
+    color: #b45309;
+    border-color: rgba(217, 145, 20, 0.38);
+    background: var(--warn-soft);
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .tiny { font-size: 11.5px; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--text-2); background: #f8fbff;
+  }
+  .tag.ok { color: #0b8a68; border-color: rgba(15, 157, 118, 0.30); background: var(--ok-soft); }
+  .tag.bad { color: #c0282d; border-color: rgba(229, 72, 77, 0.28); background: var(--danger-soft); }
+
+  .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+  .pager {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-top: 1px solid var(--line-soft);
+    color: var(--muted); font-size: 12.5px; flex-wrap: wrap;
+  }
+  .pager .spacer { flex: 1; }
+
+  .empty {
+    padding: 54px 20px; text-align: center; color: var(--muted);
+  }
+  .empty .big { font-size: 30px; margin-bottom: 8px; opacity: 0.4; }
+
+  .skeleton { height: 13px; border-radius: 6px; background: linear-gradient(90deg, #eef3fa, #f8fbff, #eef3fa); background-size: 200% 100%; animation: sh 1.2s linear infinite; }
+  @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* 关卡概览 */
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 14px; }
+  .level-card { background: #fbfdff; border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px; }
+  .level-card .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .level-card .name { font-weight: 600; color: #14233c; }
+  .level-card .rate { font-size: 19px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bar { height: 7px; border-radius: 999px; background: #edf3fb; overflow: hidden; border: 1px solid #e1eaf7; }
+  .bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #60a5fa, #2563eb); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  .level-meta { display: flex; justify-content: space-between; margin-top: 9px; font-size: 12px; color: var(--muted); }
+
+  /* 反馈 */
+  .feed-list { display: grid; gap: 10px; padding: 14px; }
+  .feed {
+    background: #fbfdff; border: 1px solid var(--line-soft);
+    border-radius: 12px; padding: 13px 15px; display: flex; gap: 14px; align-items: flex-start;
+  }
+  .feed .body { flex: 1; min-width: 0; }
+  .feed .top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .feed .content { color: #33445e; white-space: pre-wrap; word-break: break-word; }
+  .feed .meta { margin-top: 8px; font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+
+  /* 抽屉 */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(16, 34, 61, 0.28);
+    backdrop-filter: blur(2px); z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 460px; max-width: 92vw;
+    background: #ffffff; border-left: 1px solid var(--line);
+    z-index: 70; transform: translateX(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column; box-shadow: -18px 0 44px rgba(23, 58, 116, 0.12);
+  }
+  .drawer.show { transform: none; }
+
+  .drawer-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 18px; border-bottom: 1px solid var(--line-soft);
+    background: #fbfdff;
+  }
+  .drawer-head .close { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 18px; padding: 4px 8px; border-radius: 8px; }
+  .drawer-head .close:hover { background: var(--panel-3); color: var(--text); }
+  .drawer-body { padding: 16px 18px 26px; overflow-y: auto; }
+
+  .kv { display: grid; grid-template-columns: 78px 1fr; gap: 8px 12px; font-size: 13px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { word-break: break-all; color: #1b2c47; }
+
+  .section-title { font-size: 12px; color: var(--muted); margin: 22px 0 10px; }
+
+  .level-row { padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .level-row:last-child { border-bottom: 0; }
+  .level-row .line1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .level-row .nm { font-weight: 600; display: flex; align-items: center; gap: 8px; color: #14233c; }
+
+  .ban-note {
+    margin-top: 6px; font-size: 12.5px; color: #c0282d;
+    background: rgba(229, 72, 77, 0.06); border: 1px solid rgba(229, 72, 77, 0.22);
+    border-radius: 9px; padding: 8px 11px;
+  }
+
+  /* 弹窗 */
+  .modal {
+    position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px;
+    background: rgba(16, 34, 61, 0.32);
+    backdrop-filter: blur(3px);
+  }
+  .modal-box {
+    width: 100%; max-width: 420px; background: #ffffff;
+    border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+    box-shadow: 0 26px 70px rgba(23, 58, 116, 0.22);
+    animation: popIn 0.18s ease-out;
+  }
+  @keyframes popIn { from { transform: translateY(8px) scale(0.985); } to { transform: none; } }
+  .modal-box h3 { margin: 0 0 6px; font-size: 16.5px; color: #0f1e36; }
+  .modal-box p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+  /* Toast */
+  .toasts { position: fixed; top: 18px; right: 18px; z-index: 100; display: flex; flex-direction: column; gap: 9px; }
+  .toast {
+    min-width: 200px; max-width: 340px;
+    background: #ffffff; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding: 10px 13px; font-size: 13px; color: var(--text);
+    box-shadow: 0 12px 30px rgba(23, 58, 116, 0.14);
+    animation: slideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toast.ok { border-left-color: var(--ok); }
+  .toast.err { border-left-color: var(--danger); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1180px) {
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    main { padding: 16px 14px 32px; }
+    .topbar { padding: 12px 14px; }
+    .topbar .brand-name span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 登录 ================= -->
+<div class="login" id="viewLogin">
+  <div class="login-card">
+    <div class="brand-mark">Py</div>
+    <h1>PyStudio 运营后台</h1>
+    <p class="sub">查看用户、关卡进度，并可直接封禁账号</p>
+
+    <div class="field">
+      <label>管理密码</label>
+      <div class="input-wrap">
+        <input type="password" id="pw" placeholder="云函数 ADMIN_PASSWORD" autocomplete="current-password" />
+        <button class="eye" id="eye" type="button">显示</button>
+      </div>
+    </div>
+
+    <details class="adv">
+      <summary id="advSummary">高级：接口地址</summary>
+      <div class="field">
+        <label>云函数 HTTP 地址</label>
+        <input type="text" id="endpoint" spellcheck="false" placeholder="https://<环境域名>/PyStudio" />
+        <p class="tiny muted" id="advNote" style="margin:6px 0 0">
+          默认取 server.js 里的地址；换环境时直接改这里，会记在本机浏览器里。
+          <a href="javascript:void 0" id="resetEndpoint" style="color:#2563eb;margin-left:4px">恢复默认</a>
+        </p>
+        <p class="tiny muted" style="margin:6px 0 0">
+          连不上时打开 <a href="/api/diag" target="_blank" style="color:#2563eb">诊断页</a> 看两条通道的真实返回。
+        </p>
+      </div>
+    </details>
+
+    <div id="loginErr" class="err hidden"></div>
+
+    <button class="btn btn-primary btn-block" id="loginBtn" style="margin-top:16px">进入后台</button>
+
+    <p class="login-hint">
+      密码在「云开发控制台 → 云函数 → PyStudio → 函数配置 → 环境变量」的 <code>ADMIN_PASSWORD</code>，未设置时为 <code>Admin@2026</code>。
+    </p>
+  </div>
+</div>
+
+<!-- ================= 主体 ================= -->
+<div class="app hidden" id="viewApp">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Py</div>
+      <div class="brand-name">PyStudio<span>运营后台</span></div>
+    </div>
+    <span class="chip" id="modeChip"><i class="dot on"></i><span id="modeText">连接中</span></span>
+    <div class="spacer"></div>
+    <button class="btn btn-sm" id="refreshBtn">刷新</button>
+    <button class="btn btn-sm" id="logoutBtn">退出</button>
+  </header>
+
+  <main>
+    <section class="stats" id="stats"></section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="users">用户管理</button>
+      <button class="tab" data-tab="levels">关卡概览</button>
+      <button class="tab" data-tab="feeds">意见反馈 <span id="feedBadge" class="tiny"></span></button>
+    </div>
+
+    <!-- 用户 -->
+    <section class="panel" id="tabUsers" style="border-top-left-radius:0">
+      <div class="toolbar">
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="#7b8ba5" stroke-width="1.6"/><path d="M10.6 10.6 14 14" stroke="#7b8ba5" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input type="text" id="kw" placeholder="搜索昵称 / openid" />
+        </div>
+        <select class="compact" id="statusFilter">
+          <option value="all">全部用户</option>
+          <option value="normal">仅正常</option>
+          <option value="banned">仅已封禁</option>
+        </select>
+        <select class="compact" id="pageSize">
+          <option value="20">每页 20</option>
+          <option value="50">每页 50</option>
+          <option value="100">每页 100</option>
+        </select>
+        <div class="spacer" style="flex:1"></div>
+        <span class="tiny muted" id="listMeta"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>用户</th>
+              <th>通关进度</th>
+              <th class="num">已通关</th>
+              <th class="num">积分</th>
+              <th class="num">登录</th>
+              <th>最近活跃</th>
+              <th>状态</th>
+              <th style="text-align:right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <span id="pageInfo">—</span>
+        <div class="spacer"></div>
+        <button class="btn btn-sm" id="prevPage">上一页</button>
+        <button class="btn btn-sm" id="nextPage">下一页</button>
+      </div>
+    </section>
+
+    <!-- 关卡 -->
+    <section class="panel hidden" id="tabLevels" style="border-top-left-radius:0">
+      <div class="levels" id="levelCards"></div>
+    </section>
+
+    <!-- 反馈 -->
+    <section class="panel hidden" id="tabFeeds" style="border-top-left-radius:0">
+      <div class="feed-list" id="feedList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- 抽屉 -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="avatar" id="dAvatar">?</div>
+    <div>
+      <div style="font-weight:600" id="dName">—</div>
+      <div class="user-oid" id="dOid">—</div>
+    </div>
+    <button class="close" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- 封禁弹窗 -->
+<div class="modal hidden" id="banModal">
+  <div class="modal-box">
+    <h3>封禁用户</h3>
+    <p id="banTargetText">封禁后该账号将无法登录与保存进度，可随时解封。</p>
+    <div class="field">
+      <label>封禁原因（会展示给用户）</label>
+      <input type="text" id="banReason" maxlength="50" placeholder="如：刷进度 / 广告 / 违规昵称" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="banCancel">取消</button>
+      <button class="btn btn-danger" id="banConfirm">确认封禁</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LEVEL_SHORT = {
+    library: '图书', gym: '体育', canteen: '食堂', teaching: '食品', dormitory: '宿舍'
+  };
+
+  var state = {
+    pw: sessionStorage.getItem('pystudio_pw') || '',
+    // 自定义接口地址（切换环境用），空表示用服务端默认值
+    endpoint: localStorage.getItem('pystudio_endpoint') || '',
+    defaultEndpoint: '',
+    mock: false,
+    tab: 'users',
+    page: 1,
+    pageSize: 20,
+    total: 0,
+    pageCount: 1,
+    keyword: '',
+    status: 'all',
+    users: [],
+    stats: null,
+    current: null,
+    loadedLevels: false,
+    loadedFeeds: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(v) {
+    return String(v === undefined || v === null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function api(op, params) {
+    var body = Object.assign({ op: op, admin_password: state.pw }, params || {});
+    if (state.endpoint) body.__endpoint = state.endpoint;
+    return fetch('/api', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function toast(msg, type) {
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.textContent = msg;
+    $('toasts').appendChild(el);
+    setTimeout(function () {
+      el.style.transition = 'opacity .25s, transform .25s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(14px)';
+      setTimeout(function () { el.remove(); }, 260);
+    }, 2600);
+  }
+
+  function fmtTime(v) {
+    if (!v) return '—';
+    var d = null;
+    if (typeof v === 'number') d = new Date(v);
+    else if (typeof v === 'string') d = new Date(v);
+    else if (v && typeof v === 'object') {
+      if (v.$date) d = new Date(v.$date);
+      else if (typeof v.seconds === 'number') d = new Date(v.seconds * 1000);
+      else if (typeof v.time === 'number') d = new Date(v.time);
+    }
+    if (!d || isNaN(d.getTime()) || d.getFullYear() < 2000) return '—';
+
+    var diff = Date.now() - d.getTime();
+    var day = 86400000;
+    if (diff < 60000) return '刚刚';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+    if (diff < day) return Math.floor(diff / 3600000) + ' 小时前';
+    if (diff < day * 7) return Math.floor(diff / day) + ' 天前';
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function avatarHtml(u, size) {
+    var s = size || 34;
+    var style = 'width:' + s + 'px;height:' + s + 'px;border-radius:' + Math.round(s / 3.4) + 'px';
+    if (u.avatar) {
+      return '<div class="avatar" style="' + style + '"><img src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + esc((u.nickname || '?').slice(0, 1)) + '\'"></div>';
+    }
+    var ch = (u.nickname || '?').trim().slice(0, 1).toUpperCase() || '?';
+    return '<div class="avatar" style="' + style + '">' + esc(ch) + '</div>';
+  }
+
+  function pipsHtml(levels) {
+    if (!levels) return '<span class="muted tiny">—</span>';
+    return '<div class="pips">' + levels.map(function (l) {
+      var cls = l.completed ? 'done' : (l.currentAct > 1 ? 'doing' : '');
+      var tip = l.name + '：' + (l.completed ? '已通关' : (l.currentAct > 1 ? '进行中 第 ' + l.currentAct + '/' + l.totalActs + ' 幕' : '未开始'));
+      return '<i class="pip ' + cls + '" title="' + esc(tip) + '">' + esc(LEVEL_SHORT[l.id] || l.name) + '</i>';
+    }).join('') + '</div>';
+  }
+
+  // ================= 登录 =================
+  function showLoginError(msg) {
+    var el = $('loginErr');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    // 报错涉及地址/路由时，直接把「高级」展开，省得用户找不到哪儿改
+    if (/地址|路由|环境|连不上/.test(String(msg || ''))) {
+      var adv = document.querySelector('details.adv');
+      if (adv) adv.open = true;
+    }
+  }
+
+  function login() {
+    var pw = $('pw').value.trim();
+    if (!pw) { showLoginError('请先填写管理密码'); return; }
+    var btn = $('loginBtn');
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    $('loginErr').classList.add('hidden');
+    state.pw = pw;
+
+    // 接口地址：与默认值不同才记下来，避免把默认地址写死到浏览器
+    var ep = ($('endpoint').value || '').trim().replace(/\/+$/, '');
+    if (ep && ep !== state.defaultEndpoint) {
+      state.endpoint = ep;
+      localStorage.setItem('pystudio_endpoint', ep);
+    } else {
+      state.endpoint = '';
+      localStorage.removeItem('pystudio_endpoint');
+    }
+
+    api('stats').then(function (res) {
+      if (res.code !== 0) {
+        btn.disabled = false;
+        btn.textContent = '进入后台';
+        if (res.code === 401) showLoginError('密码不对，看看云函数环境变量 ADMIN_PASSWORD');
+        else showLoginError(res.msg || '登录失败');
+        return;
+      }
+      sessionStorage.setItem('pystudio_pw', pw);
+      state.stats = res.data;
+      enterApp();
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '进入后台';
+      showLoginError('连不上本地服务：' + err.message);
+    });
+  }
+
+  function enterApp() {
+    $('viewLogin').classList.add('hidden');
+    $('viewApp').classList.remove('hidden');
+    renderStats();
+    loadUsers();
+  }
+
+  function logout() {
+    sessionStorage.removeItem('pystudio_pw');
+    state.pw = '';
+    location.reload();
+  }
+
+  // ================= 统计 =================
+  function renderStats() {
+    var s = state.stats || {};
+    var cards = [
+      { k: '用户总数', v: s.totalUsers, cls: '' },
+      { k: '今日活跃', v: s.activeToday, cls: 'ok' },
+      { k: '今日新增', v: s.todayNew, cls: '' },
+      { k: '通关人次', v: s.completedProgress, cls: '' },
+      { k: '封禁中', v: s.bannedUsers, cls: 'danger' },
+      { k: '待处理反馈', v: s.pendingFeedback, cls: 'warn' }
+    ];
+    $('stats').innerHTML = cards.map(function (c) {
+      var v = (c.v === undefined || c.v === null) ? '—' : c.v;
+      return '<div class="stat ' + c.cls + '"><div class="k">' + c.k + '</div><div class="v">' + esc(v) + '</div></div>';
+    }).join('');
+
+    var badge = $('feedBadge');
+    if (s.pendingFeedback) badge.innerHTML = '<span style="color:#b45309">(' + s.pendingFeedback + ')</span>';
+    else badge.textContent = '';
+  }
+
+  function loadStats() {
+    return api('stats').then(function (res) {
+      if (res.code === 0) { state.stats = res.data; renderStats(); }
+    });
+  }
+
+  // ================= 用户列表 =================
+  function loadUsers() {
+    var rows = $('userRows');
+    rows.innerHTML = '<tr><td colspan="8"><div class="skeleton" style="margin:16px 0"></div>' +
+      '<div class="skeleton" style="margin:16px 0;width:70%"></div></td></tr>';
+
+    return api('list', {
+      page: state.page,
+      pageSize: state.pageSize,
+      keyword: state.keyword,
+      status: state.status,
+      withProgress: true
+    }).then(function (res) {
+      if (res.code !== 0) {
+        rows.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="big">!</div>' + esc(res.msg || '加载失败') + '</div></td></tr>';
+        if (res.code === 401) logout();
+        return;
+      }
+      var d = res.data || {};
+      state.users = d.list || [];
+      state.total = d.total || 0;
+      state.pageCount = d.pageCount || Math.max(1, Math.ceil(state.total / state.pageSize));
+      renderUsers();
+      renderPager();
+    }).catch(function (err) {
+      rows.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="big">!</div>' + esc(err.message) + '</div></td></tr>';
+    });
+  }
+
+  function renderUsers() {
+    var rows = $('userRows');
+    if (!state.users.length) {
+      rows.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="big">∅</div>没有匹配的用户</div></td></tr>';
+      $('listMeta').textContent = '共 0 位用户';
+      return;
+    }
+
+    rows.innerHTML = state.users.map(function (u, i) {
+      var st = u.stats || { completedCount: u.completedCount || 0 };
+      var banTag = u.is_ban
+        ? '<span class="tag bad" title="' + esc(u.ban_reason || '') + '">已封禁</span>'
+        : '<span class="tag ok">正常</span>';
+      var act = u.is_ban
+        ? '<button class="btn btn-sm btn-ok" data-act="unban" data-i="' + i + '">解封</button>'
+        : '<button class="btn btn-sm btn-danger" data-act="ban" data-i="' + i + '">封禁</button>';
+
+      return '<tr data-i="' + i + '">' +
+        '<td><div class="user-cell">' + avatarHtml(u) +
+          '<div><div class="user-name">' + esc(u.nickname || '未命名') + '</div>' +
+          '<div class="user-oid">' + esc(String(u.openid || '').slice(0, 14)) + '…</div></div></div></td>' +
+        '<td>' + pipsHtml(u.levels) + '</td>' +
+        '<td class="num">' + (st.completedCount || 0) + '/' + (u.levels ? u.levels.length : 5) + '</td>' +
+        '<td class="num">' + (u.score || 0) + '</td>' +
+        '<td class="num muted">' + (u.loginCount || 0) + '</td>' +
+        '<td class="tiny muted">' + fmtTime(u.lastLoginTime) + '</td>' +
+        '<td>' + banTag + '</td>' +
+        '<td><div class="row-actions">' + act +
+          '<button class="btn btn-sm" data-act="detail" data-i="' + i + '">详情</button></div></td>' +
+        '</tr>';
+    }).join('');
+
+    $('listMeta').textContent = '共 ' + state.total + ' 位用户';
+  }
+
+  function renderPager() {
+    $('pageInfo').textContent = '第 ' + state.page + ' / ' + state.pageCount + ' 页';
+    $('prevPage').disabled = state.page <= 1;
+    $('nextPage').disabled = state.page >= state.pageCount;
+  }
+
+  // ================= 详情抽屉 =================
+  function openDrawer(openid) {
+    $('overlay').classList.add('show');
+    $('drawer').classList.add('show');
+    $('drawerBody').innerHTML = '<div class="skeleton" style="margin:10px 0"></div><div class="skeleton" style="margin:10px 0;width:60%"></div>';
+    $('dName').textContent = '加载中…';
+    $('dOid').textContent = '';
+
+    api('user', { target_openid: openid }).then(function (res) {
+      if (res.code !== 0) {
+        $('drawerBody').innerHTML = '<div class="empty">' + esc(res.msg || '加载失败') + '</div>';
+        return;
+      }
+      var u = (res.data && res.data.user) || {};
+      var levels = (res.data && res.data.levels) || u.levels || [];
+      state.current = u;
+      renderDrawer(u, levels);
+    });
+  }
+
+  function renderDrawer(u, levels) {
+    $('dAvatar').outerHTML = avatarHtml(u, 40).replace('class="avatar"', 'class="avatar" id="dAvatar"');
+    $('dName').textContent = u.nickname || '未命名';
+    $('dOid').textContent = u.openid || '';
+
+    var done = levels.filter(function (l) { return l.completed; }).length;
+
+    var body = '';
+    body += '<div class="kv">' +
+      '<div class="k">积分</div><div class="v">' + (u.score || 0) + '</div>' +
+      '<div class="k">通关</div><div class="v">' + done + ' / ' + levels.length + ' 个场景</div>' +
+      '<div class="k">登录次数</div><div class="v">' + (u.loginCount || 0) + ' 次</div>' +
+      '<div class="k">注册时间</div><div class="v">' + fmtTime(u.createTime) + '</div>' +
+      '<div class="k">最近活跃</div><div class="v">' + fmtTime(u.lastLoginTime) + '</div>' +
+      '<div class="k">openid</div><div class="v tiny" style="font-family:ui-monospace,Menlo,monospace">' + esc(u.openid) +
+        ' <button class="btn btn-sm" style="padding:1px 7px;font-size:11px;margin-left:6px" data-copy="' + esc(u.openid) + '">复制</button></div>' +
+      '</div>';
+
+    if (u.is_ban) {
+      body += '<div class="ban-note">该账号已封禁' + (u.ban_reason ? '：' + esc(u.ban_reason) : '') +
+        (u.banTime ? '（' + fmtTime(u.banTime) + '）' : '') + '</div>';
+    }
+
+    body += '<div class="section-title">关卡进度</div>';
+    body += levels.map(function (l) {
+      var pct = l.completed ? 100 : Math.round(((l.currentAct - 1) / l.totalActs) * 100);
+      var label = l.completed ? '已通关' : (l.currentAct > 1 ? '第 ' + l.currentAct + '/' + l.totalActs + ' 幕' : '未开始');
+      var color = l.completed ? '#0f9d76' : (l.currentAct > 1 ? '#d99114' : '#c3ccda');
+      return '<div class="level-row">' +
+        '<div class="line1"><span class="nm">' + esc(l.name) +
+        ' <span class="tiny" style="color:' + color + '">' + label + '</span></span>' +
+        '<span class="tiny muted">' + l.currentAct + '/' + l.totalActs + '</span></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '</div>';
+    }).join('');
+
+    body += '<div class="section-title">操作</div><div style="display:flex;gap:9px;flex-wrap:wrap">';
+    body += u.is_ban
+      ? '<button class="btn btn-ok" data-act="unban" data-openid="' + esc(u.openid) + '">解封账号</button>'
+      : '<button class="btn btn-danger" data-act="ban" data-openid="' + esc(u.openid) + '">封禁账号</button>';
+    body += '<button class="btn" data-act="reset" data-openid="' + esc(u.openid) + '">重置进度</button></div>';
+
+    $('drawerBody').innerHTML = body;
+  }
+
+  function closeDrawer() {
+    $('overlay').classList.remove('show');
+    $('drawer').classList.remove('show');
+  }
+
+  // ================= 封禁 =================
+  var banTarget = null;
+
+  function askBan(u) {
+    banTarget = u;
+    $('banTargetText').textContent = '封禁「' + (u.nickname || u.openid) + '」后，该账号将无法登录小程序，也无法保存进度。';
+    $('banReason').value = '';
+    $('banModal').classList.remove('hidden');
+    $('banReason').focus();
+  }
+
+  function doBan() {
+    if (!banTarget) return;
+    var reason = $('banReason').value.trim() || '违规操作';
+    var btn = $('banConfirm');
+    btn.disabled = true;
+    api('ban', { target_openid: banTarget.openid, ban_reason: reason }).then(function (res) {
+      btn.disabled = false;
+      $('banModal').classList.add('hidden');
+      if (res.code !== 0) { toast(res.msg || '封禁失败', 'err'); return; }
+      toast('已封禁「' + (banTarget.nickname || '用户') + '」');
+      closeDrawer();
+      loadUsers();
+      loadStats();
+    }).catch(function (e) { btn.disabled = false; toast(e.message, 'err'); });
+  }
+
+  function doUnban(u) {
+    api('unban', { target_openid: u.openid }).then(function (res) {
+      if (res.code !== 0) { toast(res.msg || '解封失败', 'err'); return; }
+      toast('已解封「' + (u.nickname || '用户') + '」');
+      closeDrawer();
+      loadUsers();
+      loadStats();
+    }).catch(function (e) { toast(e.message, 'err'); });
+  }
+
+  function doReset(u) {
+    if (!window.confirm('确定把「' + (u.nickname || '该用户') + '」的进度清零吗？此操作不可撤销。')) return;
+    api('resetProgress', { target_openid: u.openid }).then(function (res) {
+      if (res.code !== 0) { toast(res.msg || '重置失败', 'err'); return; }
+      toast('进度已重置');
+      openDrawer(u.openid);
+      loadUsers();
+    }).catch(function (e) { toast(e.message, 'err'); });
+  }
+
+  // ================= 关卡概览 =================
+  function loadLevels() {
+    $('levelCards').innerHTML = '<div class="skeleton" style="height:90px"></div><div class="skeleton" style="height:90px"></div>';
+    api('overview').then(function (res) {
+      if (res.code !== 0) {
+        $('levelCards').innerHTML = '<div class="empty">' + esc(res.msg || '加载失败') + '</div>';
+        return;
+      }
+      var total = (res.data && res.data.totalUsers) || 0;
+      var levels = (res.data && res.data.levels) || [];
+      $('levelCards').innerHTML = levels.map(function (l) {
+        var rate = total ? Math.round((l.completed / total) * 100) : 0;
+        var startRate = total ? Math.round((l.started / total) * 100) : 0;
+        return '<div class="level-card">' +
+          '<div class="head"><span class="name">' + esc(l.name) + '</span><span class="rate">' + rate + '%</span></div>' +
+          '<div class="bar"><i style="width:' + Math.max(rate, l.completed ? 2 : 0) + '%"></i></div>' +
+          '<div class="level-meta"><span>开始 ' + l.started + ' 人（' + startRate + '%）</span><span>通关 ' + l.completed + ' 人</span></div>' +
+          '</div>';
+      }).join('');
+    });
+  }
+
+  // ================= 反馈 =================
+  function loadFeeds() {
+    $('feedList').innerHTML = '<div class="skeleton" style="height:70px"></div><div class="skeleton" style="height:70px"></div>';
+    api('feedbacks', { pageSize: 50 }).then(function (res) {
+      if (res.code !== 0) {
+        $('feedList').innerHTML = '<div class="empty">' + esc(res.msg || '加载失败') + '</div>';
+        return;
+      }
+      var list = (res.data && res.data.list) || [];
+      if (!list.length) {
+        $('feedList').innerHTML = '<div class="empty"><div class="big">✎</div>还没有用户反馈</div>';
+        return;
+      }
+      $('feedList').innerHTML = list.map(function (f) {
+        var pending = f.status !== 'done';
+        return '<div class="feed">' +
+          '<div class="avatar">' + esc((f.nickname || '匿').slice(0, 1)) + '</div>' +
+          '<div class="body">' +
+            '<div class="top"><strong>' + esc(f.nickname || '匿名用户') + '</strong>' +
+              '<span class="tag ' + (pending ? 'bad' : 'ok') + '">' + (pending ? '待处理' : '已处理') + '</span>' +
+              '<span class="tiny muted">' + fmtTime(f.createTime) + '</span></div>' +
+            '<div class="content">' + esc(f.content) + '</div>' +
+            '<div class="meta"><span>openid：' + esc(String(f.openid || '').slice(0, 12)) + '…</span>' +
+              (f.contact ? '<span>联系方式：' + esc(f.contact) + '</span>' : '') + '</div>' +
+          '</div>' +
+          (pending ? '<button class="btn btn-sm btn-ok" data-feed="' + esc(f._id) + '">标记处理</button>' : '') +
+        '</div>';
+      }).join('');
+    });
+  }
+
+  function resolveFeed(id) {
+    api('resolveFeedback', { feedback_id: id }).then(function (res) {
+      if (res.code !== 0) { toast(res.msg || '操作失败', 'err'); return; }
+      toast('已标记为已处理');
+      loadFeeds();
+      loadStats();
+    });
+  }
+
+  // ================= 事件绑定 =================
+  $('loginBtn').addEventListener('click', login);
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+
+  $('eye').addEventListener('click', function () {
+    var input = $('pw');
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    this.textContent = show ? '隐藏' : '显示';
+  });
+
+  $('resetEndpoint').addEventListener('click', function () {
+    state.endpoint = '';
+    localStorage.removeItem('pystudio_endpoint');
+    $('endpoint').value = state.defaultEndpoint;
+    toast('已恢复默认接口地址');
+  });
+
+  $('refreshBtn').addEventListener('click', function () {
+    loadStats();
+    if (state.tab === 'users') loadUsers();
+    else if (state.tab === 'levels') loadLevels();
+    else loadFeeds();
+    toast('已刷新');
+  });
+
+  $('logoutBtn').addEventListener('click', logout);
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      state.tab = t.dataset.tab;
+      $('tabUsers').classList.toggle('hidden', state.tab !== 'users');
+      $('tabLevels').classList.toggle('hidden', state.tab !== 'levels');
+      $('tabFeeds').classList.toggle('hidden', state.tab !== 'feeds');
+      if (state.tab === 'levels') { state.loadedLevels = true; loadLevels(); }
+      if (state.tab === 'feeds') { state.loadedFeeds = true; loadFeeds(); }
+    });
+  });
+
+  var kwTimer = null;
+  $('kw').addEventListener('input', function (e) {
+    clearTimeout(kwTimer);
+    var v = e.target.value.trim();
+    kwTimer = setTimeout(function () {
+      state.keyword = v;
+      state.page = 1;
+      loadUsers();
+    }, 320);
+  });
+
+  $('statusFilter').addEventListener('change', function (e) {
+    state.status = e.target.value;
+    state.page = 1;
+    loadUsers();
+  });
+
+  $('pageSize').addEventListener('change', function (e) {
+    state.pageSize = Number(e.target.value);
+    state.page = 1;
+    loadUsers();
+  });
+
+  $('prevPage').addEventListener('click', function () {
+    if (state.page > 1) { state.page--; loadUsers(); }
+  });
+
+  $('nextPage').addEventListener('click', function () {
+    if (state.page < state.pageCount) { state.page++; loadUsers(); }
+  });
+
+  // 表格：行点击看详情，按钮单独处理
+  $('userRows').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-act]');
+    var tr = e.target.closest('tr[data-i]');
+    if (!tr) return;
+    var u = state.users[Number(tr.dataset.i)];
+    if (!u) return;
+
+    if (btn) {
+      e.stopPropagation();
+      var act = btn.dataset.act;
+      if (act === 'detail') openDrawer(u.openid);
+      else if (act === 'ban') askBan(u);
+      else if (act === 'unban') doUnban(u);
+      return;
+    }
+    openDrawer(u.openid);
+  });
+
+  $('drawerBody').addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('button[data-copy]');
+    if (copyBtn) {
+      navigator.clipboard && navigator.clipboard.writeText(copyBtn.dataset.copy);
+      toast('openid 已复制');
+      return;
+    }
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var u = state.current || {};
+    var openid = btn.dataset.openid || u.openid;
+    var target = { openid: openid, nickname: u.nickname };
+    if (btn.dataset.act === 'ban') askBan(target);
+    else if (btn.dataset.act === 'unban') doUnban(target);
+    else if (btn.dataset.act === 'reset') doReset(target);
+  });
+
+  $('feedList').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-feed]');
+    if (btn) resolveFeed(btn.dataset.feed);
+  });
+
+  $('drawerClose').addEventListener('click', closeDrawer);
+  $('overlay').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeDrawer(); $('banModal').classList.add('hidden'); }
+  });
+
+  $('banCancel').addEventListener('click', function () { $('banModal').classList.add('hidden'); });
+  $('banConfirm').addEventListener('click', doBan);
+  $('banReason').addEventListener('keydown', function (e) { if (e.key === 'Enter') doBan(); });
+  $('banModal').addEventListener('click', function (e) {
+    if (e.target === $('banModal')) $('banModal').classList.add('hidden');
+  });
+
+  // ================= 启动 =================
+  fetch('/api/health').then(function (r) { return r.json(); }).then(function (h) {
+    state.defaultEndpoint = h.mock ? '' : (h.endpoint || '');
+    $('endpoint').value = state.endpoint || state.defaultEndpoint;
+    if (h.mock) {
+      state.mock = true;
+      $('endpoint').value = '（演示模式，不连云函数）';
+      $('endpoint').disabled = true;
+      $('modeText').textContent = '演示模式';
+      $('modeChip').querySelector('.dot').className = 'dot on';
+      // 演示模式下带 #demo 直接进后台，方便看效果
+      if (location.hash === '#demo') {
+        state.pw = 'demo';
+        $('pw').value = 'demo';
+        login();
+        return;
+      }
+    } else if (h.mode === 'openapi') {
+      state.direct = true;
+      $('modeText').textContent = '已直连云函数';
+      $('modeChip').title = 'OpenAPI 直连 ' + h.cloudEnv + ' / ' + h.cloudFunction;
+      $('endpoint').value = '（OpenAPI 直连：' + h.cloudEnv + ' / ' + h.cloudFunction + '）';
+      $('endpoint').disabled = true;
+      if ($('advNote')) $('advNote').textContent = '当前走微信 OpenAPI 直连，不经过 HTTP 路由，接口地址无需设置。';
+    } else {
+      $('modeText').textContent = '已连接云函数';
+      $('modeChip').title = state.endpoint || state.defaultEndpoint;
+    }
+    if (state.pw) {
+      api('stats').then(function (res) {
+        if (res.code === 0) { state.stats = res.data; enterApp(); }
+      }).catch(function () {});
+    }
+  }).catch(function () {
+    $('modeText').textContent = '本地服务未连接';
+    $('modeChip').querySelector('.dot').className = 'dot off';
+    if (state.pw) {
+      api('stats').then(function (res) {
+        if (res.code === 0) { state.stats = res.data; enterApp(); }
+      }).catch(function () {});
+    }
+  });
+})();
+</script>
+</body>
+</html>

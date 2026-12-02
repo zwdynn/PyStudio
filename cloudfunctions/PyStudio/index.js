@@ -26,6 +26,7 @@
  */
 
 const cloud = require('wx-server-sdk')
+const https = require('https')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
@@ -44,6 +45,10 @@ const REQUIRED_COLLECTIONS = [C_USERS, C_PROGRESS, C_FEEDBACKS]
 // 管理员密码：推荐在「云开发控制台 → 云函数 → PyStudio → 函数配置 → 环境变量」设置
 // 变量名 ADMIN_PASSWORD；未设置时使用下面的默认值（请务必修改）
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@2026'
+
+// 腾讯位置服务 Key：在「云开发控制台 → 云函数 → PyStudio → 函数配置 → 环境变量」设置
+// 变量名 TENCENT_MAP_KEY，Key 需在 lbs.qq.com 控制台启用 WebServiceAPI 的路线规划能力
+const TENCENT_MAP_KEY = process.env.TENCENT_MAP_KEY || ''
 
 // 关卡定义（与服务端一致，服务端是唯一权威，客户端只做展示）
 const LEVELS = [
@@ -375,6 +380,57 @@ const handleGetRanking = async (event, openid) => {
 
 // ======================= 管理端 =======================
 
+const BJ_OFFSET = 8 * 3600 * 1000
+
+// 北京时间「今天 00:00」对应的绝对时刻（库里存的是 UTC 时刻，直接按时刻比较）
+const startOfToday = () => {
+  const shifted = Date.now() + BJ_OFFSET
+  return new Date(Math.floor(shifted / 86400000) * 86400000 - BJ_OFFSET)
+}
+
+// in 查询分批上限，避免一页 100 个 openid 撑爆单次查询
+const PROGRESS_IN_BATCH = 20
+
+// 批量取进度：按 openid 分组，供用户列表直接展示「玩了哪些 / 没玩哪些」
+const getProgressMap = async (openids) => {
+  const map = {}
+  const ids = (openids || []).filter(Boolean)
+  for (let i = 0; i < ids.length; i += PROGRESS_IN_BATCH) {
+    const chunk = ids.slice(i, i + PROGRESS_IN_BATCH)
+    try {
+      const { data } = await db
+        .collection(C_PROGRESS)
+        .where({ openid: _.in(chunk) })
+        .limit(1000)
+        .get()
+      ;(data || []).forEach((d) => {
+        if (!d || !d.openid) return
+        if (!map[d.openid]) map[d.openid] = []
+        map[d.openid].push(d)
+      })
+    } catch (err) {
+      // 单批失败不整页报错，缺失的进度按「未开始」渲染
+      console.warn('[PyStudio] 批量读取进度失败', (err && err.message) || err)
+    }
+  }
+  return map
+}
+
+const userBaseView = (u) => ({
+  openid: u.openid || u._id,
+  nickname: u.nickname || '',
+  avatar: u.avatar || '',
+  score: u.score || 0,
+  completedCount: u.completedCount || 0,
+  is_ban: u.is_ban === true,
+  ban_reason: u.ban_reason || '',
+  banTime: u.banTime || null,
+  loginCount: u.loginCount || 0,
+  createTime: u.createTime || null,
+  updateTime: u.updateTime || null,
+  lastLoginTime: u.lastLoginTime || null
+})
+
 const handleAdmin = async (event) => {
   const sub = event.op || event.action
 
@@ -387,13 +443,22 @@ const handleAdmin = async (event) => {
       const page = clampInt(event.page, 1, 10000, 1)
       const pageSize = clampInt(event.pageSize, 1, 100, 20)
       const keyword = sanitizeText(event.keyword, 30)
+      const status = String(event.status || 'all')
+      // 默认带进度，列表里就能看出每个用户玩了哪些关卡
+      const withProgress = event.withProgress !== false
 
-      let query = db.collection(C_USERS)
+      const conds = []
       if (keyword) {
         const safe = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         const reg = db.RegExp({ regexp: safe, options: 'i' })
-        query = query.where(_.or([{ nickname: reg }, { openid: reg }]))
+        conds.push(_.or([{ nickname: reg }, { openid: reg }]))
       }
+      if (status === 'banned') conds.push({ is_ban: true })
+      if (status === 'normal') conds.push({ is_ban: _.neq(true) })
+
+      let query = db.collection(C_USERS)
+      if (conds.length === 1) query = query.where(conds[0])
+      else if (conds.length > 1) query = query.where(_.and(conds))
 
       const { total } = await query.count()
       const { data } = await query
@@ -402,57 +467,58 @@ const handleAdmin = async (event) => {
         .limit(pageSize)
         .get()
 
+      const rows = data || []
+      const progressMap = withProgress ? await getProgressMap(rows.map((u) => u._id)) : {}
+
       return ok({
-        list: (data || []).map((u) => ({
-          openid: u.openid || u._id,
-          nickname: u.nickname || '',
-          avatar: u.avatar || '',
-          score: u.score || 0,
-          completedCount: u.completedCount || 0,
-          is_ban: u.is_ban === true,
-          ban_reason: u.ban_reason || '',
-          loginCount: u.loginCount || 0,
-          createTime: u.createTime || null,
-          lastLoginTime: u.lastLoginTime || null
-        })),
+        list: rows.map((u) => {
+          const base = userBaseView(u)
+          if (!withProgress) return base
+          const levels = buildLevels(progressMap[u._id] || [])
+          return { ...base, levels, stats: computeStats(levels) }
+        }),
         total,
         page,
-        pageSize
+        pageSize,
+        pageCount: Math.max(1, Math.ceil(total / pageSize))
       })
     }
 
     case 'ban': {
-      const target = event.target_openid || event.openid
+      const target = event.target_openid || event.openid || event.user_openid
       if (!target) return fail(400, '缺少 openid')
 
       const user = await findUser(target)
       if (!user) return fail(404, '用户不存在')
+
+      const reason = sanitizeText(event.ban_reason || event.reason, 50) || '违规操作'
 
       await db.collection(C_USERS).doc(target).update({
         data: {
           is_ban: true,
-          ban_reason: sanitizeText(event.ban_reason || event.reason, 50) || '违规操作',
+          ban_reason: reason,
+          banTime: db.serverDate(),
           updateTime: db.serverDate()
         }
       })
-      return ok({ openid: target }, '已封禁')
+      return ok({ openid: target, ban_reason: reason }, '已封禁')
     }
 
     case 'unban': {
-      const target = event.target_openid || event.openid
+      const target = event.target_openid || event.openid || event.user_openid
       if (!target) return fail(400, '缺少 openid')
 
       const user = await findUser(target)
       if (!user) return fail(404, '用户不存在')
 
       await db.collection(C_USERS).doc(target).update({
-        data: { is_ban: false, ban_reason: '', updateTime: db.serverDate() }
+        data: { is_ban: false, ban_reason: '', banTime: null, updateTime: db.serverDate() }
       })
       return ok({ openid: target }, '已解封')
     }
 
     case 'user': {
-      const target = event.target_openid || event.openid
+      const target = event.target_openid || event.openid || event.user_openid
       if (!target) return fail(400, '缺少 openid')
 
       const user = await findUser(target)
@@ -460,37 +526,81 @@ const handleAdmin = async (event) => {
 
       const docs = await getProgressDocs(target)
       const levels = buildLevels(docs)
+      const stats = computeStats(levels)
 
       return ok({
-        user: {
-          openid: user.openid || user._id,
-          nickname: user.nickname || '',
-          avatar: user.avatar || '',
-          score: user.score || 0,
-          completedCount: user.completedCount || 0,
-          is_ban: user.is_ban === true,
-          ban_reason: user.ban_reason || '',
-          createTime: user.createTime || null,
-          lastLoginTime: user.lastLoginTime || null
-        },
+        user: { ...userBaseView(user), levels, stats },
         levels,
-        stats: computeStats(levels)
+        stats
       })
     }
 
+    // 管理员替用户重置进度（对应「重新玩一遍」这类申诉）
+    case 'resetProgress': {
+      const target = event.target_openid || event.openid || event.user_openid
+      if (!target) return fail(400, '缺少 openid')
+
+      const user = await findUser(target)
+      if (!user) return fail(404, '用户不存在')
+
+      await db.collection(C_PROGRESS).where({ openid: target }).update({
+        data: { completed: false, currentAct: 1, updateTime: db.serverDate() }
+      })
+
+      const { levels, stats } = await refreshStats(target)
+      return ok({ openid: target, levels, stats }, '进度已重置')
+    }
+
     case 'stats': {
-      const [totalUsers, bannedUsers, pendingFeedback, completedProgress] = await Promise.all([
+      const today = startOfToday()
+      const [
+        totalUsers,
+        bannedUsers,
+        pendingFeedback,
+        completedProgress,
+        todayNew,
+        activeToday
+      ] = await Promise.all([
         db.collection(C_USERS).count(),
         db.collection(C_USERS).where({ is_ban: true }).count(),
         db.collection(C_FEEDBACKS).where({ status: 'pending' }).count(),
-        db.collection(C_PROGRESS).where({ completed: true }).count()
+        db.collection(C_PROGRESS).where({ completed: true }).count(),
+        db.collection(C_USERS).where({ createTime: _.gte(today) }).count(),
+        db.collection(C_USERS).where({ lastLoginTime: _.gte(today) }).count()
       ])
 
       return ok({
         totalUsers: totalUsers.total,
         bannedUsers: bannedUsers.total,
         pendingFeedback: pendingFeedback.total,
-        completedProgress: completedProgress.total
+        completedProgress: completedProgress.total,
+        todayNew: todayNew.total,
+        activeToday: activeToday.total,
+        totalLevels: LEVELS.length
+      })
+    }
+
+    // 关卡概览：每个关卡有多少人开始、多少人通关
+    case 'overview': {
+      const [totalUsers, ...pairs] = await Promise.all([
+        db.collection(C_USERS).count(),
+        ...LEVELS.map((def) =>
+          Promise.all([
+            db.collection(C_PROGRESS).where({ levelId: def.id }).count(),
+            db.collection(C_PROGRESS).where({ levelId: def.id, completed: true }).count()
+          ])
+        )
+      ])
+
+      return ok({
+        totalUsers: totalUsers.total,
+        levels: LEVELS.map((def, i) => ({
+          id: def.id,
+          name: def.name,
+          totalActs: def.totalActs,
+          started: pairs[i][0].total,
+          completed: pairs[i][1].total
+        }))
       })
     }
 
@@ -548,7 +658,182 @@ const normalizeEvent = (event) => {
       /* 保持原样 */
     }
   }
+  // GET 方式调用时参数在 queryStringParameters，作为默认值合并进来
+  const qs = (event && event.queryStringParameters) || null
+  if (qs && typeof qs === 'object') {
+    payload = { ...qs, ...(payload || {}) }
+  }
   return payload && typeof payload === 'object' ? payload : {}
+}
+
+// ======================= 步行路线规划 =======================
+
+// 腾讯 polyline 为前向差分压缩数组，首点为原始坐标，后续点除以 1e6 后叠加到前一个点
+// 兼容三种形态：数字数组 / "lat,lng;lat,lng" 字符串 / { coors: [...] }
+const normalizeCoors = (polyline) => {
+  if (Array.isArray(polyline)) {
+    return polyline.map((n) => Number(n)).filter((n) => Number.isFinite(n))
+  }
+  if (typeof polyline === 'string') {
+    return polyline
+      .split(/[;,|\s]+/)
+      .map((s) => Number(s))
+      .filter((n) => Number.isFinite(n))
+  }
+  if (polyline && Array.isArray(polyline.coors)) return normalizeCoors(polyline.coors)
+  return []
+}
+
+const decompressPolyline = (polyline) => {
+  const coors = normalizeCoors(polyline)
+  for (let i = 2; i < coors.length; i++) {
+    coors[i] = coors[i - 2] + coors[i] / 1000000
+  }
+  const points = []
+  // 差分累加会带出浮点误差，统一保留 6 位小数
+  for (let i = 0; i + 1 < coors.length; i += 2) {
+    points.push({
+      latitude: Math.round(coors[i] * 1e6) / 1e6,
+      longitude: Math.round(coors[i + 1] * 1e6) / 1e6,
+    })
+  }
+  return points
+}
+
+// 按「绝对坐标对」直读（不做差分还原），并支持经纬度顺序对调
+const asAbsolutePairs = (polyline, swap) => {
+  const coors = normalizeCoors(polyline)
+  const points = []
+  for (let i = 0; i + 1 < coors.length; i += 2) {
+    const a = coors[i]
+    const b = coors[i + 1]
+    points.push(swap ? { latitude: b, longitude: a } : { latitude: a, longitude: b })
+  }
+  return points
+}
+
+const isChinaPoint = (p) =>
+  !!p &&
+  Number.isFinite(p.latitude) &&
+  Number.isFinite(p.longitude) &&
+  p.latitude >= 3 &&
+  p.latitude <= 54 &&
+  p.longitude >= 73 &&
+  p.longitude <= 136
+
+// 真实接口可能是差分压缩数组、也可能是绝对坐标对，且经纬度顺序不固定；
+// 三种解法的结果里挑一个「大部分点都落在国内范围」的，挑不出来就返回空数组交给上层报错
+const parsePolyline = (polyline) => {
+  const candidates = [
+    decompressPolyline(polyline),
+    asAbsolutePairs(polyline, false),
+    asAbsolutePairs(polyline, true),
+  ]
+  let best = []
+  let bestScore = 0
+  candidates.forEach((points) => {
+    const score = points.filter(isChinaPoint).length
+    if (score > bestScore) {
+      bestScore = score
+      best = points
+    }
+  })
+  return bestScore >= 2 ? best.filter(isChinaPoint) : []
+}
+
+// 优先取路线级 polyline，缺失时逐个 step 解压后拼接（step 的首点也是绝对坐标，不能直接拼原始数组）
+const extractPoints = (route) => {
+  if (!route) return []
+  if (route.polyline) return parsePolyline(route.polyline)
+  if (Array.isArray(route.steps)) {
+    const points = []
+    route.steps.forEach((step) => {
+      if (step && step.polyline) points.push(...parsePolyline(step.polyline))
+    })
+    return points
+  }
+  return []
+}
+
+const requestJson = (url) =>
+  new Promise((resolve, reject) => {
+    const req = https.get(url, (res) => {
+      let raw = ''
+      res.setEncoding('utf8')
+      res.on('data', (chunk) => {
+        raw += chunk
+      })
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(raw))
+        } catch (e) {
+          reject(new Error('腾讯地图返回格式异常'))
+        }
+      })
+    })
+    req.setTimeout(8000, () => req.destroy(new Error('请求腾讯地图超时')))
+    req.on('error', reject)
+  })
+
+const handleWalkingRoute = async (payload) => {
+  if (!TENCENT_MAP_KEY) {
+    return fail(503, '未配置腾讯地图 Key，请在云函数环境变量中设置 TENCENT_MAP_KEY')
+  }
+  const from = (payload && payload.from) || {}
+  const to = (payload && payload.to) || {}
+  const fromLat = Number(from.latitude)
+  const fromLng = Number(from.longitude)
+  const toLat = Number(to.latitude)
+  const toLng = Number(to.longitude)
+  if (![fromLat, fromLng, toLat, toLng].every(Number.isFinite)) {
+    return fail(400, '起终点坐标不合法')
+  }
+
+  const url =
+    'https://apis.map.qq.com/ws/direction/v1/walking/' +
+    `?from=${fromLat},${fromLng}&to=${toLat},${toLng}` +
+    `&key=${encodeURIComponent(TENCENT_MAP_KEY)}`
+
+  const data = await requestJson(url)
+  if (!data || data.status !== 0) {
+    const status = data && data.status
+    const detail = (data && data.message) || '腾讯地图路线规划失败'
+    // 120：Key 每日调用量已达上限；111/112/199：Key 无效或未开启 WebService
+    if (status === 120) {
+      return fail(429, '今日步行路线额度已用完（腾讯地图 Key 每日调用上限），先按直线示意')
+    }
+    if (status === 111 || status === 112 || status === 199) {
+      return fail(503, `腾讯地图 Key 不可用（status ${status}）：${detail}`)
+    }
+    return fail(502, `腾讯地图路线规划失败（status ${status || '未知'}）：${detail}`)
+  }
+  const route = data.result && data.result.routes && data.result.routes[0]
+  if (!route) {
+    return fail(502, '未找到步行路线')
+  }
+
+  const points = extractPoints(route)
+  if (points.length < 2) {
+    // 把原始形态带回去，手机上能直接看到是哪一环出的问题
+    const raw = route.polyline
+    const shape = raw
+      ? `${Array.isArray(raw) ? 'array' : typeof raw}(${normalizeCoors(raw).length})`
+      : route.steps
+        ? `steps(${route.steps.length})`
+        : '缺失'
+    return fail(
+      502,
+      `路线坐标解析失败：polyline 为 ${shape}，解析后 ${points.length} 个点；route 字段 ${Object.keys(route).join('/')}；首个值 ${JSON.stringify(
+        raw ? (Array.isArray(raw) ? raw.slice(0, 4) : String(raw).slice(0, 60)) : null
+      )}`
+    )
+  }
+
+  return ok({
+    distance: route.distance || 0,
+    duration: route.duration || 0,
+    points,
+  })
 }
 
 exports.main = async (event) => {
@@ -564,8 +849,14 @@ exports.main = async (event) => {
         appid: wxContext.APPID || null,
         collections: REQUIRED_COLLECTIONS,
         levels: LEVELS,
+        // 部署后用来确认「线上跑的是不是这份代码」
+        version: '2.1.0',
         time: Date.now()
       })
+    }
+
+    if (action === 'walkingRoute') {
+      return await handleWalkingRoute(payload)
     }
 
     await ensureCollections()

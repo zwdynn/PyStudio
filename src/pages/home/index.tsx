@@ -79,7 +79,7 @@ export default function HomePage() {
         const sh = res.windowHeight
         setScreenSize({ w: sw, h: sh })
         Taro.getImageInfo({
-          src: '/assets/campus-map.jpg',
+          src: '/assets/campus-map-hd.jpg',
           success: (info) => {
             const ratio = info.width / info.height
             const mw = Math.round(sh * ratio * ZOOM)
@@ -176,7 +176,7 @@ export default function HomePage() {
     if (draggingId) { savePositions(positions); setDraggingId(null); dragStartRef.current = null }
   }
 
-  const handleMarkerClick = useCallback((levelId: string, unlocked: boolean, b: BuildingConfig) => {
+  const handleMarkerClick = useCallback((b: BuildingConfig) => {
     if (editMode) return
     if (mapPanRef.current?.moved) return
     setSelectedLevel(b)
@@ -226,15 +226,15 @@ export default function HomePage() {
   // Generate ambient particles for animation
   const ambientParticles = useMemo(() => {
     const particles = []
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 20; i++) {
       particles.push({
         id: i,
-        type: i % 3 === 0 ? 'star' : i % 3 === 1 ? 'dot' : 'firefly',
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: 4 + Math.random() * 8,
-        delay: Math.random() * 4,
-        duration: 4 + Math.random() * 4,
+        type: i % 4 === 0 ? 'star' : i % 4 === 1 ? 'dot' : 'firefly',
+        x: 3 + Math.random() * 94,
+        y: 3 + Math.random() * 94,
+        size: 4 + Math.random() * 7,
+        delay: Math.random() * 6,
+        duration: 5 + Math.random() * 5,
       })
     }
     return particles
@@ -265,7 +265,7 @@ export default function HomePage() {
             transform: `translate(${offset.x}px, ${offset.y}px)`,
           }}
         >
-          <Image className={styles.mapImage} src='/assets/campus-map.jpg' mode='aspectFill' />
+          <Image className={styles.mapImage} src='/assets/campus-map-hd.jpg' mode='aspectFill' />
 
           {/* Animated light rays for atmosphere */}
           {lightRays.map((ray) => (
@@ -281,34 +281,6 @@ export default function HomePage() {
               }}
             >
               <View className={styles.lightRayInner} />
-            </View>
-          ))}
-
-          {/* Floating ambient particles */}
-          {ambientParticles.map((p) => (
-            <View
-              key={`particle-${p.id}`}
-              className={`${styles.particle} ${
-                p.type === 'star' ? styles.particleStar :
-                p.type === 'firefly' ? styles.firefly :
-                styles.particleDot
-              }`}
-              style={{
-                left: `${p.x}%`,
-                top: `${p.y}%`,
-                width: `${p.size * 2}rpx`,
-                height: `${p.size * 2}rpx`,
-                animationDelay: `${p.delay}s`,
-                animationDuration: `${p.duration}s`,
-                backgroundColor: p.type === 'firefly' ? '#FFE55C' :
-                  p.type === 'star' ? 'transparent' : '#FFFFFF',
-                boxShadow: p.type === 'firefly' ? '0 0 12rpx 4rpx rgba(255, 229, 92, 0.6)' :
-                  p.type === 'star' ? 'none' : '0 0 8rpx 2rpx rgba(255, 255, 200, 0.5)',
-              }}
-            >
-              {p.type === 'star' && (
-                <Text style={{ fontSize: `${p.size * 2}rpx`, lineHeight: 1 }}>✨</Text>
-              )}
             </View>
           ))}
 
@@ -362,7 +334,7 @@ export default function HomePage() {
                 onTouchMove={handleMarkerTouchMove}
                 onTouchEnd={handleMarkerTouchEnd}
                 onTouchCancel={handleMarkerTouchEnd}
-                onClick={() => handleMarkerClick(b.levelId, unlocked, b)}
+                onClick={() => handleMarkerClick(b)}
               >
                 {/* Pulse ring */}
                 {!editMode && unlocked && <View className={styles.markerPulse} />}
@@ -386,6 +358,39 @@ export default function HomePage() {
               </View>
             )
           })}
+        </View>
+
+        {/* 萤火虫光点层（固定屏幕空间，不随地图缩放） */}
+        <View className={styles.ambientLayer}>
+          {ambientParticles.map((p) => (
+            <View
+              key={`particle-${p.id}`}
+              className={`${styles.particle} ${
+                p.type === 'star' ? styles.particleStar :
+                p.type === 'firefly' ? styles.firefly :
+                styles.particleDot
+              }`}
+              style={{
+                left: `${p.x}%`,
+                top: `${p.y}%`,
+                width: `${p.size * 2}rpx`,
+                height: `${p.size * 2}rpx`,
+                animationDelay: `${p.delay}s`,
+                animationDuration: `${p.duration}s`,
+                backgroundColor: p.type === 'firefly' ? '#FFE55C' :
+                  p.type === 'star' ? 'transparent' : '#FFFFFF',
+                boxShadow: p.type === 'firefly'
+                  ? '0 0 10rpx 3rpx rgba(255, 229, 92, 0.9), 0 0 26rpx 10rpx rgba(255, 229, 92, 0.35)'
+                  : p.type === 'star'
+                    ? 'none'
+                    : '0 0 8rpx 2rpx rgba(255, 255, 200, 0.55)',
+              }}
+            >
+              {p.type === 'star' && (
+                <Text style={{ fontSize: `${p.size * 2}rpx`, lineHeight: 1 }}>✨</Text>
+              )}
+            </View>
+          ))}
         </View>
       </View>
 
@@ -448,7 +453,7 @@ export default function HomePage() {
           <View className={styles.sideBtn} onClick={handleZoomOut}>
             <Text className={styles.sideBtnText}>−</Text>
           </View>
-          <View className={styles.sideBtn} onClick={() => { Taro.showToast({ title: '定位功能开发中', icon: 'none' }) }}>
+          <View className={styles.sideBtn} onClick={() => Taro.navigateTo({ url: '/pages/campus-map/index' })}>
             <Text className={styles.sideBtnIcon}>📍</Text>
           </View>
         </View>

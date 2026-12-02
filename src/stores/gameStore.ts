@@ -59,7 +59,6 @@ interface GameState {
   resetProgress: () => void;
   syncToServer: () => Promise<void>;
   loginFromServer: (nickname?: string, avatar?: string) => Promise<boolean>;
-  refreshFromServer: () => Promise<void>;
   submitFeedback: (content: string, contact?: string) => Promise<boolean>;
 }
 
@@ -169,28 +168,6 @@ export const useGameStore = create<GameState>()((set, get) => ({
       console.warn('[Store] 云登录失败，进入本地模式：', e);
       set({ syncEnabled: false });
       return false;
-    }
-  },
-
-  /** 拉取云端最新进度（用于下拉刷新 / 重新进入小程序时对齐多端进度） */
-  refreshFromServer: async () => {
-    if (!get().openid) return;
-    try {
-      const data = await callApi<LoginResult>('getUserInfo', {});
-      const levels = mergeLevels(data.levels);
-      saveToLocal({
-        levels,
-        openid: data.openid,
-        nickname: data.nickname || get().nickname,
-        avatar: data.avatar || get().avatar
-      });
-      set({
-        levels,
-        nickname: data.nickname || get().nickname,
-        avatar: data.avatar || get().avatar
-      });
-    } catch (e) {
-      console.warn('[Store] 同步云端进度失败：', e);
     }
   },
 

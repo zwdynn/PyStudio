@@ -7,6 +7,9 @@ dist/
 # 小程序本地配置（含个人设置，不入库）
 project.private.config.json
 
+# 后台 OpenAPI 凭据（含 AppSecret，绝对不入库）
+admin-web/wx.config.json
+
 # 图片原图备份（体积大，压缩后的图在 src/assets）
 _assets_originals/
 

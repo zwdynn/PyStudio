@@ -2,7 +2,6 @@ import { defineConfig, type UserConfigExport } from '@tarojs/cli';
 import TsconfigPathsPlugin from 'tsconfig-paths-webpack-plugin';
 import devConfig from './dev';
 import prodConfig from './prod';
-import vitePluginImp from 'vite-plugin-imp';
 // https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
 export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
   const baseConfig: UserConfigExport<'webpack5'> = {
@@ -22,6 +21,8 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
     copy: {
       patterns: [
         { from: 'src/assets', to: 'dist/assets' },
+        { from: 'src/pkg-visit/images', to: 'dist/pkg-visit/images' },
+        { from: 'src/pkg-floor3/images', to: 'dist/pkg-floor3/images' },
       ],
       options: {},
     },
