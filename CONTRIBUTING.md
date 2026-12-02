@@ -130,6 +130,8 @@ CLOUD_FUNCTION=PyStudio
 node admin-web/server.js --mock      # 演示模式，内置假数据，任意密码可进
 ```
 
+改样式、调布局、试交互都用这个，不用碰真实数据，也不需要 AppSecret。
+
 ### 4.4 多人怎么分工用后台（推荐做法）
 
 **推荐：由一个人统一运行后台，其他人只访问网页。** 这样 AppSecret 只有一份、只存在一台机器上，其他人完全不需要接触。
@@ -159,9 +161,7 @@ node admin-web/server.js --lan
 
 细节见 [admin-web/README.md](./admin-web/README.md) 的「一·五、让合作者访问」。
 
-改样式、调布局、试交互都用这个，不用碰真实数据，也不需要 AppSecret。
-
-### 4.4 管理密码
+### 4.5 管理密码
 
 后台和小程序管理页共用云函数环境变量 `ADMIN_PASSWORD`，没设置时默认 `Admin@2026`。
 
