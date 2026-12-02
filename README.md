@@ -53,8 +53,10 @@ npm run dev:weapp        # 开发时监听构建
 三条最容易踩的：
 
 - AppID `wx28acd355a06c5908` 与云环境 `unfortunate-marlin-d5cri6f5f4af1` **全项目共用**，不要改成本地的；新成员必须被加为小程序「开发者」+ 云开发「环境成员」，否则真机预览和云调用都会失败
-- `dist/` 是构建产物、不入库，克隆后必须 `npm install && npm run build:weapp` 才会出现
+- **`dist/` 是构建产物、不在仓库里**。`git clone` 之后开发者工具打开是空的（或一堆报错），这不是拉错分支，必须先 `npm install && npm run build:weapp` 生成。详见 [CONTRIBUTING.md 第三节](./CONTRIBUTING.md)
 - `admin-web/wx.config.json` 含 AppSecret（等于小程序最高 API 权限），已在 `.gitignore`，**永远不要提交**；本地用 `node admin-web/configure.js --secret=...` 自己生成，服务器用环境变量
+
+网页后台的协作方式：**由一个人用 `--lan` 启动，其他人浏览器访问局域网地址**，其他人不需要 AppSecret。见 [admin-web/README.md](./admin-web/README.md)。
 
 ## 云开发部署
 

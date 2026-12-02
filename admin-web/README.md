@@ -27,6 +27,34 @@ Windows 下也可以直接双击 `admin-web/start-admin.cmd`。
 - 换端口：`PORT=9000 node admin-web/server.js`（PowerShell：`$env:PORT=9000; node admin-web/server.js`）。
 - 换云函数地址：`CLOUD_ENDPOINT=https://你的域名/你的路由 node admin-web/server.js`。
 
+## 一·五、让合作者访问（同一局域网，不给他密钥）
+
+后台默认只监听 `127.0.0.1`，也就是**只有本机能打开**，别人访问不到。要让同一 WiFi / 办公室网络的合作者用浏览器访问，用局域网模式启动：
+
+```bash
+node admin-web/server.js --lan
+```
+
+Windows 直接双击 `admin-web/start-admin-lan.cmd`。
+
+启动后终端会打印出可供别人访问的地址，类似：
+
+```
+  本机：http://127.0.0.1:8899
+  局域网：http://10.48.22.169:8899   ← 发给合作者这个
+  注意：局域网内任何能访问到此地址的人都会看到登录页，密码是唯一防线
+```
+
+把这行 `局域网` 地址发给合作者，他用浏览器打开、输入管理密码即可使用，**不需要 AppID、不需要 AppSecret、不需要 `wx.config.json`**。请求由你这台机器转发到云函数，密钥始终留在你本地。
+
+注意事项：
+
+- 双方必须在**同一个局域网**（同一 WiFi、同一路由器）。跨网络访问需要公网 IP 或内网穿透，不推荐直接做
+- 首次启动 Windows 可能弹出防火墙提示，勾选「专用网络」并允许，否则对方连不上
+- 你的电脑关机 / 休眠 / 退出服务，对方就访问不了
+- 换端口照样生效：`PORT=9000 node admin-web/server.js --lan`
+- **这是密码保护的后台，没有 HTTPS**。只在可信的内网用，不要做路由器端口映射暴露到公网；确实要公网访问，前面加一层 Nginx + HTTPS + 额外鉴权
+
 ## 二、页面上有什么
 
 | 区域 | 内容 |

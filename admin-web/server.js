@@ -7,24 +7,29 @@
  *   2. 把 /api 的请求转发到云函数 HTTP 触发器，密码等敏感信息不落到浏览器持久化之外
  *
  * 用法：
- *   node admin-web/server.js                  # 连真实云函数
+ *   node admin-web/server.js                  # 连真实云函数，只允许本机访问
  *   node admin-web/server.js --mock           # 演示模式（假数据，不连云函数）
+ *   node admin-web/server.js --lan            # 允许同一局域网的其他电脑访问
  *   PORT=9000 node admin-web/server.js        # 换端口
  *
  * 环境变量：
  *   PORT            监听端口，默认 8899
+ *   HOST            监听地址，默认 127.0.0.1（--lan 等同于 0.0.0.0）
  *   CLOUD_ENDPOINT  云函数 HTTP 地址，默认下面写死的那个
  *   MOCK=1          等同于 --mock
  */
 
 const http = require('http')
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
 const { URL } = require('url')
 
 const PORT = Number(process.env.PORT) || 8899
 const ARGS = process.argv.slice(2)
 const MOCK = ARGS.includes('--mock') || process.env.MOCK === '1'
+// 默认只监听回环地址：本机以外访问不到，避免把后台暴露到公共网络
+const HOST = process.env.HOST || (ARGS.includes('--lan') ? '0.0.0.0' : '127.0.0.1')
 const CLOUD_ENDPOINT =
   process.env.CLOUD_ENDPOINT ||
   // 控制台「路由管理」里这个环境唯一的默认域名（随机名 + 账号后缀，不等于环境 ID）
@@ -535,11 +540,37 @@ const server = http.createServer(async (req, res) => {
   sendJson(res, { code: -1, msg: 'Method Not Allowed' }, 405)
 })
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, HOST, () => {
   const line = '='.repeat(58)
+  const lanIps = []
+  if (HOST === '0.0.0.0') {
+    // 过滤虚拟网卡（WSL / Hyper-V / VMware / VirtualBox）和自动私有地址，只留真实内网地址
+    const skip = /vEthernet|虚拟|Virtual|VMware|VirtualBox|Loopback|Bluetooth|WSL|本地连接\s*\*/i
+    const nets = os.networkInterfaces()
+    for (const name of Object.keys(nets)) {
+      if (skip.test(name)) continue
+      for (const net of nets[name] || []) {
+        if (net.family === 'IPv4' && !net.internal && !/^169\.254\./.test(net.address)) {
+          lanIps.push(net.address)
+        }
+      }
+    }
+  }
+
   console.log(line)
   console.log('  PyStudio 运营后台已启动')
-  console.log(`  地址：http://127.0.0.1:${PORT}`)
+  console.log(`  本机：http://127.0.0.1:${PORT}`)
+  if (lanIps.length) {
+    lanIps.forEach((ip, i) => {
+      const tag = i === 0 ? '   ← 发给合作者这个' : ''
+      console.log(`  局域网：http://${ip}:${PORT}${tag}`)
+    })
+    console.log('  注意：局域网内任何能访问到此地址的人都会看到登录页，密码是唯一防线')
+  } else if (HOST === '0.0.0.0') {
+    console.log('  局域网：未检测到可用的内网地址（可能没连网）')
+  } else {
+    console.log('  仅本机可访问；要让合作者打开，加 --lan 启动')
+  }
   if (MOCK) {
     console.log('  模式：演示模式（假数据，任意密码可登录）')
   } else if (USE_OPENAPI) {
