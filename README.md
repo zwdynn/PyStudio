@@ -46,6 +46,16 @@ npm run dev:weapp        # 开发时监听构建
 
 > Taro 4.1.9 在依赖里同时存在 ajv 6 / ajv 8 时，配置校验会卡死（进度条停在 0%、CPU 空转）。`build:weapp` 脚本已经加了 `--no-check`，手动执行 `npx taro build --type weapp` 时也要带上。
 
+## 多人协作
+
+新加入的开发者请看 [CONTRIBUTING.md](./CONTRIBUTING.md)，里面写了权限怎么加、`dist/` 为什么要自己构建、AppSecret 为什么不能进仓库。
+
+三条最容易踩的：
+
+- AppID `wx28acd355a06c5908` 与云环境 `unfortunate-marlin-d5cri6f5f4af1` **全项目共用**，不要改成本地的；新成员必须被加为小程序「开发者」+ 云开发「环境成员」，否则真机预览和云调用都会失败
+- `dist/` 是构建产物、不入库，克隆后必须 `npm install && npm run build:weapp` 才会出现
+- `admin-web/wx.config.json` 含 AppSecret（等于小程序最高 API 权限），已在 `.gitignore`，**永远不要提交**；本地用 `node admin-web/configure.js --secret=...` 自己生成，服务器用环境变量
+
 ## 云开发部署
 
 完整步骤见 [云开发部署说明.md](./云开发部署说明.md)，核心三步：
